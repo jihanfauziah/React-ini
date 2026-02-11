@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+      #app {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+
+      .board {
+        display: grid;
+        grid-template-columns: repeat(3, 100px);
+        grid-gap: 10px;
+      }
+
+      button {
+        width: 100px;
+        height: 100px;
+        font-weight: bold;
+        font-size: 3rem;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="text/babel">
+      const Square = ({ value, handleClick }) => {
+        return <button onClick={handleClick}>{value}</button>;
+      };
+
+      const Board = () => {
+        const [squares, setSquares] = React.useState(Array(9).fill(null));
+        const [isXNext, setXIsNext] = React.useState(true);
+        const rules = () => {
+          const lines = [
+            [0, 1, 2],
+            [3, 4, 5],
+            [6, 7, 8],
+            [0, 3, 6],
+            [1, 4, 7],
+            [2, 5, 8],
+            [0, 4, 8],
+            [2, 4, 6],
+          ];
+
+          for (let i = 0; i < lines.length; i++) {
+            console.log("Iterasi ke-" + i);
+            let a = lines[i][0];
+            let b = lines[i][1];
+            let c = lines[i][2];
+            console.log();
+            console.log(a, b, c);
+            console.log("-----");
+            console.log(lines[i][0]);
+            console.log(squares[a]);
+            console.log(squares[b]);
+            console.log(squares[c]);
+            console.log("-----");
+            if (
+              squares[a] &&
+              squares[a] === squares[b] &&
+              squares[a] === squares[c]
+            ) {
+              return squares[a];
+            }
+
+            // for (let j = 0; j < 3; j++) {
+            //   // console.log("Index ke-" + j);
+            //   let index = lines[i][j];
+            //   // console.log(index);
+            // }
+          }
+          return null;
+        };
+
+        let winner = rules();
+        const handleClick = (i) => {
+          // jadi kalo sudah di klik, maka ga bisa di klik
+          // dan kalo rulesnya menmang maka ga bisa di klik juga
+          if (squares[i] || winner) {
+            return;
+          }
+
+          if (rules()) {
+            console.log("Game sudah selesai");
+            return;
+          }
+
+          if (!rules()) {
+            console.log("Lanjut bermain");
+          }
+
+          const nextSquares = squares.slice();
+          nextSquares[i] = isXNext ? "X" : "O";
+          setSquares(nextSquares);
+          setXIsNext(!isXNext);
+          console.log(nextSquares);
+        };
+
+        return (
+          <div>
+            <div>
+              <div style={{ fontSize: "3rem", marginBottom: "10px" }}>
+                {winner
+                  ? `Pemenang: ${winner}`
+                  : `Giliran: ${isXNext ? "X" : "O"}`}
+              </div>
+              <button  onClick={() => window.location.href = ""}>reset</button>
+            </div>
+            <br></br>
+            <div className="board">
+              {squares.map((value, index) => {
+                return (
+                  <Square
+                    key={index}
+                    value={value}
+                    handleClick={() => handleClick(index)}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        );
+      };
+
+      ReactDOM.createRoot(document.getElementById("app")).render(<Board />);
+    </script>
+  </body>
+</html>
